@@ -1,0 +1,100 @@
+# GameAssetStudio — Audio server, Pascal/CUDA-12.6 rebuild.
+# Upstream Dockerfile.audio uses torch cu130 (sm_120/Blackwell). Rebuilt with
+# cu126 (sm_61) for the 4x P104-100 rig. Source baked in from the submodule.
+#
+# Publish result: ghcr.io/svatowl-tech/game-asset-studio-audio:latest (cu126)
+
+FROM python:3.12-slim
+
+ENV DEBIAN_FRONTEND=noninteractive
+ENV PYTHONUNBUFFERED=1
+ENV PYTHONPATH=/workspace:/opt/ACE-Step-1.5
+ENV AUDIO_PORT=8192
+ENV AUDIO_MODELS_DIR=/workspace/models/audio
+ENV TORCH_CUDA_ARCH_LIST="6.1"
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    git \
+    curl \
+    ffmpeg \
+    libsndfile1 \
+    sox \
+    libsox-fmt-all \
+    build-essential \
+    ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /workspace
+
+COPY src /workspace_src
+
+# ---- PyTorch CUDA 12.6 (Pascal sm_61) ----
+RUN pip3 install --no-cache-dir \
+    torch==2.9.0+cu126 \
+    torchvision==0.24.0+cu126 \
+    torchaudio==2.9.0+cu126 \
+    --index-url https://download.pytorch.org/whl/cu126
+
+# ---- Core audio DSP + pinned Transformers/Diffusers/HF Hub stack + aiohttp server deps ----
+RUN pip3 install --no-cache-dir \
+    aiohttp \
+    numpy \
+    scipy \
+    soundfile \
+    librosa \
+    omegaconf \
+    pyyaml \
+    tqdm \
+    "huggingface-hub==0.36.2" \
+    safetensors \
+    einops \
+    "transformers==4.57.3" \
+    "diffusers==0.35.2" \
+    "accelerate==1.12.0" \
+    sentencepiece \
+    protobuf \
+    sox \
+    onnx \
+    onnxruntime \
+    resemble-perth \
+    conformer \
+    pyloudnorm \
+    pykakasi \
+    torchlibrosa \
+    "datasets==3.6.0"
+
+# ---- Model frontends + lightweight sub-deps (--no-deps preserves cu126 torch + pinned stack) ----
+RUN pip3 install --no-cache-dir --no-deps \
+    stable-audio-tools \
+    tangoflux \
+    qwen-tts \
+    chatterbox-tts \
+    s3tokenizer \
+    spacy-pkuseg \
+    alias-free-torch \
+    auraloss \
+    descript-audio-codec \
+    einops-exts \
+    ema-pytorch \
+    encodec \
+    k-diffusion \
+    local-attention \
+    PyWavelets \
+    v-diffusion-pytorch \
+    vector-quantize-pytorch \
+    && git clone --depth 1 https://github.com/ACE-Step/ACE-Step-1.5.git /opt/ACE-Step-1.5
+
+RUN pip3 install --no-cache-dir loguru toml diskcache einx && pip3 install --no-cache-dir --no-deps peft hyper-connections torch-einops-utils
+
+# ---- Bake in the audio server source ----
+RUN cp -r /workspace_src/studio_audio /workspace/studio_audio \
+    && cp -r /workspace_src/studio_runtime /workspace/studio_runtime \
+    && cp -r /workspace_src/scripts /workspace/scripts \
+    && mkdir -p /workspace/output \
+    && rm -rf /workspace_src
+
+WORKDIR /workspace
+
+EXPOSE 8192
+
+CMD ["python3", "-u", "/workspace/studio_audio/server.py"]

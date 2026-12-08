@@ -1,0 +1,3 @@
+[submodule "apps/game-asset-studio/src"]
+	path = apps/game-asset-studio/src
+	url = https://github.com/JaySpiffy/GameAssetStudio.git
