@@ -38,6 +38,7 @@ jobs:
             dockerfile: Dockerfile
             note: ComfyUI + Studio UI (torch cu126, no SageAttention)
           - app: game-asset-studio-audio
+            dir: game-asset-studio
             dockerfile: Dockerfile.audio
             note: Studio Audio server (torch cu126)
     steps:
@@ -60,7 +61,7 @@ jobs:
         uses: docker/build-push-action@v6
         with:
           context: .
-          file: ./apps/${{ matrix.app }}/${{ matrix.dockerfile || 'Dockerfile' }}
+          file: ./apps/${{ matrix.dir || matrix.app }}/${{ matrix.dockerfile || 'Dockerfile' }}
           push: true
           tags: |
             ghcr.io/svatowl-tech/${{ matrix.app }}-pascal:latest
