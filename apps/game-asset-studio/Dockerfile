@@ -31,7 +31,8 @@ ARG COMFYUI_GGUF_COMMIT=6ea2651e7df66d7585f6ffee804b20e92fb38b8a
 WORKDIR /workspace
 
 # ---- Bake in the full GameAssetStudio source (studio_ui, studio_audio, studio_runtime, scripts, custom_nodes, workflows) ----
-COPY src /workspace_src
+# Build context is the repo root; submodule lives at apps/game-asset-studio/src.
+COPY apps/game-asset-studio/src /workspace_src
 
 RUN git init /workspace/ComfyUI \
     && git -C /workspace/ComfyUI remote add origin https://github.com/comfyanonymous/ComfyUI.git \

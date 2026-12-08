@@ -26,7 +26,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 WORKDIR /workspace
 
-COPY src /workspace_src
+# Build context is the repo root; submodule lives at apps/game-asset-studio/src.
+COPY apps/game-asset-studio/src /workspace_src
 
 # ---- PyTorch CUDA 12.6 (Pascal sm_61) ----
 RUN pip3 install --no-cache-dir \
