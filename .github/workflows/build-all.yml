@@ -1,0 +1,63 @@
+name: Build & Publish All Pascal CUDA-12 Images
+
+# One-click / auto rebuild of every AI image that needs a Pascal (sm_61)
+# CUDA-12.6 variant for the P104-100 rig. Publishes to GHCR under the
+# svatowl-tech user namespace as ghcr.io/svatowl-tech/<app>-pascal:latest,
+# then point your umbrel-store docker-compose at those tags.
+#
+# Triggers:
+#   - manual (workflow_dispatch) — build everything
+#   - on push touching any apps/<app>/Dockerfile or this file
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'apps/**'
+      - '.github/workflows/build-all.yml'
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build:
+    name: ${{ matrix.app }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - app: freefield
+            base_image: ghcr.io/neuregex/freefield:latest
+          - app: comfyui
+            base_image: ghcr.io/pixeloven/comfyui/core:cuda-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build & Push ${{ matrix.app }}-pascal
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./apps/${{ matrix.app }}/Dockerfile
+          push: true
+          tags: |
+            ghcr.io/svatowl-tech/${{ matrix.app }}-pascal:latest
+            ghcr.io/svatowl-tech/${{ matrix.app }}-pascal:cu126
+          provenance: false
+
+      - name: Summarize
+        run: |
+          echo "## Published ghcr.io/svatowl-tech/${{ matrix.app }}-pascal:latest" >> $GITHUB_STEP_SUMMARY
+          echo "Rebuilt from ${{ matrix.base_image }} with torch 2.9.0+cu126 (Pascal sm_61)." >> $GITHUB_STEP_SUMMARY
