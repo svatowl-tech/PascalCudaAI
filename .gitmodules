@@ -1,3 +1,6 @@
 [submodule "apps/game-asset-studio/src"]
 	path = apps/game-asset-studio/src
 	url = https://github.com/JaySpiffy/GameAssetStudio.git
+[submodule "apps/uvr5/src"]
+	path = apps/uvr5/src
+	url = https://github.com/AdamRopelewski/UVR5-UI-Docker.git

@@ -1,4 +1,4 @@
-name: Build & Publish All Pascal CUDA-12 Images
+﻿name: Build & Publish All Pascal CUDA-12 Images
 
 # One-click / auto rebuild of every AI image that needs a Pascal (sm_61)
 # CUDA-12.6 variant for the P104-100 rig. Publishes to GHCR under the
@@ -41,6 +41,21 @@ jobs:
             dir: game-asset-studio
             dockerfile: Dockerfile.audio
             note: Studio Audio server (torch cu126)
+          # VoiceBox (VoiceStudio) — cu128 base has no Pascal wheels; swap to cu126.
+          - app: voicebox
+            base_image: palashdeb/omnivoice-studio:stable
+            note: Rebuilt from palashdeb/omnivoice-studio with torch 2.9.0+cu126
+          # TRELLIS — upstream CUDA exts compiled for Ampere-only (arch 8.6); recompile for sm_61.
+          - app: trellis
+            base_image: kolonex/trellis-api:latest
+            note: Rebuilt from kolonex/trellis-api with CUDA exts for sm_61 (torch 2.4.0+cu118)
+          # Mirli (Soundbox) — default upstream image is CPU (runs anywhere); pin CPU backend explicitly.
+          - app: mirli
+            base_image: ghcr.io/hamsanders/soundbox:latest
+            note: Soundbox CPU backend (Pascal-compatible, runs anywhere)
+          # UVR5 — no published upstream image; built from vendored submodule source.
+          - app: uvr5
+            note: Built from vendored AdamRopelewski/UVR5-UI-Docker (CUDA 12.1, torch 2.4.0+cu121)
     steps:
       - name: Checkout
         uses: actions/checkout@v4
