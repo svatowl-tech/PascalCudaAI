@@ -53,6 +53,12 @@ jobs:
           - app: mirli
             base_image: ghcr.io/hamsanders/soundbox:latest
             note: Soundbox CPU backend (Pascal-compatible, runs anywhere)
+
+          # ACE-Step — upstream CMD runs `--bf16 true`; Pascal has no bf16, so we
+          # rebuild from ACE-Music/ACE-Step with `--bf16 false` (runs FP32 on Pascal).
+          - app: ace-step
+            base_image: nvidia/cuda:12.6.0-runtime-ubuntu22.04
+            note: Rebuilt from ACE-Music/ACE-Step with --bf16 false (Pascal sm_61, FP32)
           # UVR5 — no published upstream image; built from vendored submodule source.
           - app: uvr5
             note: Built from vendored AdamRopelewski/UVR5-UI-Docker (CUDA 12.1, torch 2.4.0+cu121)
