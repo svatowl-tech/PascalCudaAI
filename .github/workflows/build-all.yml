@@ -62,6 +62,10 @@ jobs:
           # UVR5 — no published upstream image; built from vendored submodule source.
           - app: uvr5
             note: Built from vendored AdamRopelewski/UVR5-UI-Docker (CUDA 12.1, torch 2.4.0+cu121)
+          # Mazat — Anime-style VRM 1.0 character editor. Pure static Vite web app
+          # (no GPU, no backend); baked at build time and served by nginx.
+          - app: mazat
+            note: Static nginx site from maravillalabs/mazat v1.0.2 (no GPU, runs anywhere)
     steps:
       - name: Checkout
         uses: actions/checkout@v4
