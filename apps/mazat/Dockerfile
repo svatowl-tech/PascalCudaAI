@@ -35,7 +35,7 @@ FROM nginx:alpine
 COPY --from=build /app/site/dist /usr/share/nginx/html
 
 # Minimal nginx config: serve static files with SPA-style fallback to index.html
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY apps/mazat/nginx.conf /etc/nginx/conf.d/default.conf
 
 EXPOSE 80
 
