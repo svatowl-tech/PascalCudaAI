@@ -66,6 +66,10 @@ jobs:
           # (no GPU, no backend); baked at build time and served by nginx.
           - app: mazat
             note: Static nginx site from maravillalabs/mazat v1.0.2 (no GPU, runs anywhere)
+          # Humanoit — open-source 3D character editor. Static Vite SPA + upstream
+          # Node server (deploy/web.mjs); no GPU, no backend.
+          - app: humanoit
+            note: Static site + Node server from azakhary/humanoit (no GPU, runs anywhere)
     steps:
       - name: Checkout
         uses: actions/checkout@v4
